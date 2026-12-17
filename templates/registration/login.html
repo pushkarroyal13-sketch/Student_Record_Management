@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login{% endblock %}
+{% block auth_content %}
+<div class="auth-card">
+    <div class="auth-card-body">
+        <div class="auth-logo"><i class="bi bi-mortarboard-fill"></i></div>
+        <h1>Welcome back</h1>
+        <p class="subtitle">Sign in to manage student records</p>
+        <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2">{{ form.non_field_errors|striptags }}</div>
+            {% endif %}
+            {% for field in form %}
+                {{ field.label_tag }}
+                {{ field }}
+                {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+            {% endfor %}
+            <button type="submit" class="login-button">Sign in securely</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

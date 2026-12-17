@@ -1,0 +1,147 @@
+
+{% extends 'base.html' %}
+{% block title %}Dashboard | Student Management{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-heading">
+    <div>
+        <h1>Good to see you, {{ user.username }}</h1>
+        <p>Here is your student management overview.</p>
+    </div>
+    <span class="date-chip"><i class="bi bi-calendar3 me-1"></i>{% now "l, d M Y" %}</span>
+</div>
+
+<section class="summary-grid" aria-label="Summary statistics">
+    <article class="summary-card">
+        <div class="summary-card-head">
+            <span>Total Students</span>
+            <div class="summary-icon"><i class="bi bi-people-fill"></i></div>
+        </div>
+        <strong data-counter="{{ total_students_all|default:0 }}">0</strong>
+        <small>Registered records</small>
+    </article>
+    <article class="summary-card" style="--card-glow: rgba(139,92,246,.10)">
+        <div class="summary-card-head">
+            <span>Departments</span>
+            <div class="summary-icon"><i class="bi bi-building"></i></div>
+        </div>
+        <strong data-counter="{{ department_count|default:0 }}">0</strong>
+        <small>Active departments</small>
+    </article>
+    <article class="summary-card" style="--card-glow: rgba(16,185,129,.10)">
+        <div class="summary-card-head">
+            <span>Average Marks</span>
+            <div class="summary-icon"><i class="bi bi-graph-up-arrow"></i></div>
+        </div>
+        <strong data-counter="{{ average_marks|floatformat:2 }}" data-decimals="2">0.00</strong>
+        <small>Across all students</small>
+    </article>
+    <article class="summary-card" style="--card-glow: rgba(245,158,11,.10)">
+        <div class="summary-card-head">
+            <span>Recently Added</span>
+            <div class="summary-icon"><i class="bi bi-clock-history"></i></div>
+        </div>
+        <strong data-counter="{{ recent_students|length }}">0</strong>
+        <small>Latest records</small>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="panel">
+        <div class="panel-header">
+            <h2>Student Directory</h2>
+            <form method="get" class="search-box" role="search">
+                <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="search" name="q" class="form-control" placeholder="Name or roll number" value="{{ q }}" aria-label="Search students">
+                </div>
+            </form>
+        </div>
+        <div class="table-wrap">
+            <table class="table student-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Roll number</th>
+                        <th>Department</th>
+                        <th>Gender</th>
+                        <th>Marks</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>
+                            <span class="student-avatar">{{ student.student_name|slice:":1"|upper }}</span>
+                            <strong>{{ student.student_name }}</strong>
+                        </td>
+                        <td>{{ student.roll_number }}</td>
+                        <td>{{ student.department }}</td>
+                        <td>{{ student.gender }}</td>
+                        <td><span class="marks-badge">{{ student.marks|floatformat:2 }}</span></td>
+                        <td class="text-end">
+                            <a href="{% url 'edit_student' student.id %}" class="action-button" title="Edit student" aria-label="Edit {{ student.student_name }}">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <button type="button" class="action-button delete" title="Delete student" aria-label="Delete {{ student.student_name }}"
+                                    data-bs-toggle="modal" data-bs-target="#deleteModal"
+                                    data-student-name="{{ student.student_name }}" data-delete-url="{% url 'delete_student' student.id %}">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            {% if q %}No students match “{{ q }}”.{% else %}No student records yet. Add your first student to get started.{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <aside class="panel">
+        <div class="panel-header">
+            <h2>Recently Added</h2>
+            <a href="{% url 'add_student' %}">Add new</a>
+        </div>
+        <div class="recent-list">
+            {% for student in recent_students %}
+            <a href="{% url 'edit_student' student.id %}" class="recent-item">
+                <span class="student-avatar">{{ student.student_name|slice:":1"|upper }}</span>
+                <span class="recent-copy">
+                    <strong>{{ student.student_name }}</strong>
+                    <small>{{ student.roll_number }} · {{ student.department }}</small>
+                </span>
+            </a>
+            {% empty %}
+            <p class="text-muted px-2 py-3 mb-0">No recent records.</p>
+            {% endfor %}
+        </div>
+    </aside>
+</section>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content panel">
+            <div class="modal-header border-0">
+                <h2 class="modal-title fs-5" id="deleteModalLabel">Delete student?</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pt-0">
+                <p class="text-muted mb-0">This will permanently remove <strong id="deleteStudentName"></strong> from the student directory.</p>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn-secondary-custom" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteForm" method="post" action="">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-danger-custom"><i class="bi bi-trash3"></i>Delete Student</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

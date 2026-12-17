@@ -1,0 +1,33 @@
+
+{% extends 'base.html' %}
+{% block title %}Edit Student | Student Management{% endblock %}
+{% block page_title %}Edit Student{% endblock %}
+{% block content %}
+<div class="section-heading">
+    <div><h1>Edit student</h1><p>Update the selected student record.</p></div>
+</div>
+<div class="form-page">
+    <form method="post" class="form-card">
+        {% csrf_token %}
+        <div class="form-card-header">
+            <div class="summary-icon"><i class="bi bi-pencil-square"></i></div>
+            <div><h1>{{ student.student_name }}</h1><p>{{ student.roll_number }} · {{ student.department }}</p></div>
+        </div>
+        <div class="form-card-body">
+            <div class="student-form-grid">
+                {% for field in form %}
+                <div>
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'student_list' %}" class="btn-secondary-custom">Cancel</a>
+                <button type="submit" class="btn-primary-custom"><i class="bi bi-check2-circle"></i>Update Student</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

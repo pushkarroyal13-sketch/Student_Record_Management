@@ -1,0 +1,33 @@
+
+{% extends 'base.html' %}
+{% block title %}Add Student | Student Management{% endblock %}
+{% block page_title %}Add Student{% endblock %}
+{% block content %}
+<div class="section-heading">
+    <div><h1>Add a student</h1><p>Create a complete student record.</p></div>
+</div>
+<div class="form-page">
+    <form method="post" class="form-card">
+        {% csrf_token %}
+        <div class="form-card-header">
+            <div class="summary-icon"><i class="bi bi-person-plus-fill"></i></div>
+            <div><h1>Student information</h1><p>Complete all required fields below.</p></div>
+        </div>
+        <div class="form-card-body">
+            <div class="student-form-grid">
+                {% for field in form %}
+                <div class="{% if field.name == 'department' or field.name == 'email' %}{% else %}{% endif %}">
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.errors %}<div class="field-error">{{ field.errors|striptags }}</div>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'student_list' %}" class="btn-secondary-custom">Cancel</a>
+                <button type="submit" class="btn-primary-custom"><i class="bi bi-check2-circle"></i>Save Student</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
